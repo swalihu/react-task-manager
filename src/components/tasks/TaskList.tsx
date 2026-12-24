@@ -3,13 +3,17 @@ import { TaskItem } from './TaskItem';
 
 interface TaskListProps {
   tasks: Task[];
+  /** Message shown when there are no tasks to display (e.g. no filter matches). */
+  emptyMessage?: string;
 }
 
-export function TaskList({ tasks }: TaskListProps) {
+export function TaskList({ tasks, emptyMessage }: TaskListProps) {
   if (tasks.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-500">No tasks yet. Add one to get started.</p>
+        <p className="text-gray-500">
+          {emptyMessage ?? 'No tasks yet. Add one to get started.'}
+        </p>
       </div>
     );
   }
