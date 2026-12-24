@@ -69,6 +69,7 @@ export function taskReducer(state: TaskState, action: TaskAction): TaskState {
             ? {
                 ...task,
                 ...action.payload.changes,
+                id: task.id,
                 updatedAt: new Date().toISOString(),
               }
             : task
