@@ -74,4 +74,47 @@ describe('TaskList', () => {
     expect(screen.queryByText('Task A')).not.toBeInTheDocument();
     expect(screen.queryByText('Task B')).not.toBeInTheDocument();
   });
+
+  it('shows a filter-specific empty message when no tasks match', () => {
+    render(
+      <TaskContext.Provider
+        value={{
+          tasks: [],
+          filter: 'active',
+          loading: false,
+          error: null,
+          addTask: vi.fn(),
+          toggleTask: vi.fn(),
+          deleteTask: vi.fn(),
+          editTask: vi.fn(),
+          setFilter: vi.fn(),
+        }}
+      >
+        <TaskList tasks={[]} emptyMessage="No tasks match your filter." />
+      </TaskContext.Provider>
+    );
+    expect(screen.getByText(/No tasks match your filter/i)).toBeInTheDocument();
+  });
+
+  it('does not render TaskItem rows when no tasks match the filter', () => {
+    render(
+      <TaskContext.Provider
+        value={{
+          tasks: [],
+          filter: 'completed',
+          loading: false,
+          error: null,
+          addTask: vi.fn(),
+          toggleTask: vi.fn(),
+          deleteTask: vi.fn(),
+          editTask: vi.fn(),
+          setFilter: vi.fn(),
+        }}
+      >
+        <TaskList tasks={[]} emptyMessage="No tasks match your filter." />
+      </TaskContext.Provider>
+    );
+    expect(screen.queryByText('Task A')).not.toBeInTheDocument();
+    expect(screen.queryByText('Task B')).not.toBeInTheDocument();
+  });
 });

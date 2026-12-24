@@ -1,16 +1,24 @@
-import { TaskProvider, useTasks } from './contexts/TaskContext';
+import { TaskProvider } from './contexts/TaskContext';
 import { TaskFilter } from './components/filters/TaskFilter';
 import { TaskList } from './components/tasks/TaskList';
 import { TaskForm } from './components/forms/TaskForm';
+import { useTaskFilter } from './hooks/useTaskFilter';
 
 function Dashboard() {
-  const { tasks } = useTasks();
+  const { tasks: filteredTasks, filter } = useTaskFilter();
 
   return (
     <div className="max-w-xl mx-auto space-y-6">
       <TaskFilter />
       <TaskForm />
-      <TaskList tasks={tasks} />
+      <TaskList
+        tasks={filteredTasks}
+        emptyMessage={
+          filter === 'all'
+            ? 'No tasks yet. Add one to get started.'
+            : 'No tasks match your filter.'
+        }
+      />
     </div>
   );
 }
