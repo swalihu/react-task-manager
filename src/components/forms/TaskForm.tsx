@@ -26,20 +26,21 @@ export function TaskForm({ task, onCancel }: TaskFormProps) {
   });
 
   const onSubmit = useCallback(
-    (data: TaskFormInput) => {
+    (data: unknown) => {
+      const formData = data as TaskFormInput;
       if (isEditMode && task) {
         editTask(task.id, {
-          title: data.title,
-          description: data.description,
-          dueDate: data.dueDate,
-          priority: data.priority,
+          title: formData.title,
+          description: formData.description,
+          dueDate: formData.dueDate,
+          priority: formData.priority,
         });
       } else {
         addTask({
-          title: data.title,
-          description: data.description,
-          dueDate: data.dueDate,
-          priority: data.priority,
+          title: formData.title,
+          description: formData.description,
+          dueDate: formData.dueDate,
+          priority: formData.priority,
         });
       }
     },
