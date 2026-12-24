@@ -3,6 +3,7 @@ import {
   createTask,
   deleteTask,
   generateTaskId,
+  generateUniqueTaskId,
   getTaskById,
   getTasks,
   updateTask,
@@ -139,6 +140,61 @@ describe('taskStorage', () => {
       const tasks = getTasks();
       expect(tasks).toHaveLength(1);
       expect(tasks[0].title).toBe('Persistent');
+    });
+  });
+
+  describe('duplicate ID handling', () => {
+    it('generateUniqueTaskId returns an ID not in existingIds', () => {
+      const existing = ['id-1', 'id-2', 'id-3'];
+      const id = generateUniqueTaskId(existing);
+      expect(existing).not.toContain(id);
+      expect(typeof id).toBe('string');
+      expect(id.length).toBeGreaterThan(0);
+    });
+
+    it('createTask produces unique IDs across multiple calls', () => {
+      const ids = new Set<string>();
+      for (let i = 0; i < 50; i++) {
+        const task = createTask({ title: `Task ${i}` });
+        ids.add(task.id);
+      }
+      expect(ids.size).toBe(50);
+      expect(getTasks()).toHaveLength(50);
+    });
+
+    it('handles ID collisions by regenerating the ID', () => {
+      const existingTask = createTask({ title: 'Existing' });
+      const existingId = existingTask.id;
+
+      // Force generateTaskId to return the existing ID on the first call,
+      // then a real (different) UUID on subsequent calls.
+      const realRandomUUID = crypto.randomUUID.bind(crypto);
+      vi.spyOn(crypto, 'randomUUID').mockImplementationOnce(
+        () => existingId as `${string}-${string}-${string}-${string}-${string}`
+      );
+      vi.spyOn(crypto, 'randomUUID').mockImplementation(realRandomUUID);
+
+      // The collision should be detected and a new unique ID generated.
+      const newTask = createTask({ title: 'New' });
+      expect(newTask.id).not.toBe(existingId);
+      expect(newTask.title).toBe('New');
+
+      // Both tasks should persist with distinct IDs.
+      const tasks = getTasks();
+      expect(tasks).toHaveLength(2);
+      const taskIds = tasks.map((t) => t.id);
+      expect(new Set(taskIds).size).toBe(2);
+    });
+
+    it('does not persist duplicate IDs', () => {
+      const first = createTask({ title: 'First' });
+      const second = createTask({ title: 'Second' });
+
+      expect(first.id).not.toBe(second.id);
+
+      const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY)!);
+      const storedIds = stored.map((t: { id: string }) => t.id);
+      expect(new Set(storedIds).size).toBe(storedIds.length);
     });
   });
 
