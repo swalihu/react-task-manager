@@ -28,5 +28,6 @@ module.exports = {
     'package-lock.json',
     'postcss.config.js',
     'tailwind.config.js',
+    'vitest.config.ts',
   ],
 };
