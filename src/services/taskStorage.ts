@@ -50,12 +50,37 @@ function saveTasks(tasks: Task[]): void {
 }
 
 /**
+ * Maximum number of attempts to generate a unique ID before giving up.
+ */
+const MAX_ID_GENERATION_ATTEMPTS = 10;
+
+/**
+ * Generates a UUID-based task ID that does not collide with existing tasks.
+ */
+export function generateUniqueTaskId(existingIds: string[]): string {
+  const existing = new Set(existingIds);
+  for (let i = 0; i < MAX_ID_GENERATION_ATTEMPTS; i++) {
+    const id = generateTaskId();
+    if (!existing.has(id)) {
+      return id;
+    }
+  }
+  throw new Error(
+    'Unable to generate a unique task ID after multiple attempts'
+  );
+}
+
+/**
  * Creates a new task with a generated ID and timestamps.
+ * Ensures the generated ID does not collide with any existing task ID,
+ * so duplicate IDs cannot be persisted.
  */
 export function createTask(input: CreateTaskInput): Task {
   const now = new Date().toISOString();
+  const existingIds = getTasks().map((task) => task.id);
+  const id = generateUniqueTaskId(existingIds);
   const task: Task = {
-    id: generateTaskId(),
+    id,
     title: input.title,
     description: input.description ?? '',
     dueDate: input.dueDate ?? null,
