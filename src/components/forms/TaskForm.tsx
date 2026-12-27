@@ -1,8 +1,6 @@
 import { useCallback } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useTasks } from '../../contexts/TaskContext';
-import { taskFormSchema, type TaskFormInput } from '../../lib/validation';
+import { useTaskValidation } from '../../hooks/useTaskValidation';
 import type { Task } from '../../types';
 
 interface TaskFormProps {
@@ -13,21 +11,13 @@ interface TaskFormProps {
 
 export function TaskForm({ task, onCancel }: TaskFormProps) {
   const { addTask, editTask } = useTasks();
-  const isEditMode = !!task;
-
-  const form = useForm<TaskFormInput>({
-    resolver: zodResolver(taskFormSchema),
-    defaultValues: {
-      title: task?.title ?? '',
-      description: task?.description ?? '',
-      dueDate: task?.dueDate ?? null,
-      priority: task?.priority ?? 'medium',
-    },
+  const { form, isEditMode, errors, isSubmitting } = useTaskValidation({
+    task,
   });
 
   const onSubmit = useCallback(
     (data: unknown) => {
-      const formData = data as TaskFormInput;
+      const formData = data as Parameters<typeof addTask>[0];
       if (isEditMode && task) {
         editTask(task.id, {
           title: formData.title,
@@ -66,10 +56,8 @@ export function TaskForm({ task, onCancel }: TaskFormProps) {
           className="mt-1 block w-full rounded-md border-gray-300"
           placeholder="What needs to be done?"
         />
-        {form.formState.errors.title && (
-          <p className="mt-1 text-sm text-red-600">
-            {form.formState.errors.title.message}
-          </p>
+        {errors.title && (
+          <p className="mt-1 text-sm text-red-600">{errors.title.message}</p>
         )}
       </div>
 
@@ -87,9 +75,9 @@ export function TaskForm({ task, onCancel }: TaskFormProps) {
           rows={3}
           placeholder="Optional details"
         />
-        {form.formState.errors.description && (
+        {errors.description && (
           <p className="mt-1 text-sm text-red-600">
-            {form.formState.errors.description.message}
+            {errors.description.message}
           </p>
         )}
       </div>
@@ -108,9 +96,9 @@ export function TaskForm({ task, onCancel }: TaskFormProps) {
             {...form.register('dueDate')}
             className="mt-1 block w-full rounded-md border-gray-300"
           />
-          {form.formState.errors.dueDate && (
+          {errors.dueDate && (
             <p className="mt-1 text-sm text-red-600">
-              {form.formState.errors.dueDate.message}
+              {errors.dueDate.message}
             </p>
           )}
         </div>
@@ -131,9 +119,9 @@ export function TaskForm({ task, onCancel }: TaskFormProps) {
             <option value="medium">Medium</option>
             <option value="high">High</option>
           </select>
-          {form.formState.errors.priority && (
+          {errors.priority && (
             <p className="mt-1 text-sm text-red-600">
-              {form.formState.errors.priority.message}
+              {errors.priority.message}
             </p>
           )}
         </div>
@@ -143,7 +131,7 @@ export function TaskForm({ task, onCancel }: TaskFormProps) {
         <button
           type="submit"
           className="inline-flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
-          disabled={form.formState.isSubmitting}
+          disabled={isSubmitting}
         >
           {isEditMode ? 'Save changes' : 'Create task'}
         </button>
