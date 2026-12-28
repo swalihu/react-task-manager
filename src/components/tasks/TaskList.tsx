@@ -1,5 +1,6 @@
 import type { Task } from '../../types';
 import { TaskItem } from './TaskItem';
+import { memo } from 'react';
 
 interface TaskListProps {
   tasks: Task[];
@@ -7,7 +8,7 @@ interface TaskListProps {
   emptyMessage?: string;
 }
 
-export function TaskList({ tasks, emptyMessage }: TaskListProps) {
+const TaskListInner = ({ tasks, emptyMessage }: TaskListProps) => {
   if (tasks.length === 0) {
     return (
       <div className="text-center py-12">
@@ -25,4 +26,6 @@ export function TaskList({ tasks, emptyMessage }: TaskListProps) {
       ))}
     </ul>
   );
-}
+};
+
+export const TaskList = memo(TaskListInner);

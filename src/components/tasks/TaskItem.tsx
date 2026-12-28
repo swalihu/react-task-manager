@@ -1,25 +1,23 @@
 import type { Task } from '../../types';
 import { useTasks } from '../../contexts/TaskContext';
+import { memo } from 'react';
 
 interface TaskItemProps {
   task: Task;
 }
 
-export function TaskItem({ task }: TaskItemProps) {
-  const { toggleTask, deleteTask } = useTasks();
+const priorityStyles: Record<string, string> = {
+  low: 'text-green-600 border-green-200',
+  medium: 'text-yellow-600 border-yellow-200',
+  high: 'text-red-600 border-red-200',
+};
 
-  const priorityStyles: Record<string, string> = {
-    low: 'text-green-600 border-green-200',
-    medium: 'text-yellow-600 border-yellow-200',
-    high: 'text-red-600 border-red-200',
-  };
+const TaskItemInner = ({ task }: TaskItemProps) => {
+  const { toggleTask, deleteTask } = useTasks();
 
   return (
     <li
-      className={`
-        flex items-center justify-between gap-3 p-3 rounded-lg border
-        bg-white ${task.status === 'completed' ? 'bg-gray-50/50' : 'bg-white'}
-        ${task.status === 'completed' ? 'opacity-75' : 'opacity-100'}`}
+      className={`flex items-center justify-between gap-3 p-3 rounded-lg border bg-white ${task.status === 'completed' ? 'bg-gray-50/50' : 'bg-white'} ${task.status === 'completed' ? 'opacity-75' : 'opacity-100'}`}
       key={task.id}
     >
       <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -30,11 +28,7 @@ export function TaskItem({ task }: TaskItemProps) {
           onClick={() => toggleTask(task.id)}
         >
           <span
-            className={`block w-5 h-5 rounded-full ${
-              task.status === 'completed'
-                ? 'bg-green-600 border-green-600'
-                : 'border-gray-300 bg-transparent'
-            }`}
+            className={`block w-5 h-5 rounded-full ${task.status === 'completed' ? 'bg-green-600 border-green-600' : 'border-gray-300 bg-transparent'}`}
           >
             {task.status === 'completed' && (
               <svg
@@ -54,22 +48,14 @@ export function TaskItem({ task }: TaskItemProps) {
         </button>
         <div className="flex flex-col flex-1 min-w-0">
           <h3
-            className={`text-sm font-semibold leading-tight truncate ${
-              task.status === 'completed'
-                ? 'line-through text-gray-400'
-                : 'text-gray-800'
-            }`}
+            className={`text-sm font-semibold leading-tight truncate ${task.status === 'completed' ? 'line-through text-gray-400' : 'text-gray-800'}`}
             title={task.title}
           >
             {task.title}
           </h3>
           {task.description && (
             <p
-              className={`text-xs leading-relaxed truncate ${
-                task.status === 'completed'
-                  ? 'line-through text-gray-400'
-                  : 'text-gray-600'
-              }`}
+              className={`text-xs leading-relaxed truncate ${task.status === 'completed' ? 'line-through text-gray-400' : 'text-gray-600'}`}
               title={task.description}
             >
               {task.description}
@@ -79,9 +65,7 @@ export function TaskItem({ task }: TaskItemProps) {
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
         <span
-          className={`text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded ${
-            priorityStyles[task.priority]
-          }`}
+          className={`text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded ${priorityStyles[task.priority]}`}
         >
           {task.priority}
         </span>
@@ -112,4 +96,6 @@ export function TaskItem({ task }: TaskItemProps) {
       </div>
     </li>
   );
-}
+};
+
+export const TaskItem = memo(TaskItemInner);
