@@ -11,7 +11,7 @@ interface TaskFormProps {
 
 export function TaskForm({ task, onCancel }: TaskFormProps) {
   const { addTask, editTask } = useTasks();
-  const { form, isEditMode, errors, isSubmitting } = useTaskValidation({
+  const { form, isEditMode, errors } = useTaskValidation({
     task,
   });
 
@@ -130,8 +130,7 @@ export function TaskForm({ task, onCancel }: TaskFormProps) {
       <div className="flex items-center gap-2 pt-2">
         <button
           type="submit"
-          className="inline-flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
-          disabled={isSubmitting}
+          className="inline-flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600"
         >
           {isEditMode ? 'Save changes' : 'Create task'}
         </button>
